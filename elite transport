@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ted Chatbot</title>
+  <style>
+    :root {
+      --gold: #d4af37;
+      --black: #000;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+    #ted-root {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99999;
+    }
+    #ted-window {
+      display: none;
+      width: 340px;
+      height: 480px;
+      background: var(--black);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+      color: #fff;
+      overflow: hidden;
+      flex-direction: column;
+    }
+    #ted-header {
+      background: var(--gold);
+      color: var(--black);
+      padding: 12px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    #ted-messages {
+      padding: 12px;
+      overflow-y: auto;
+      height: 340px;
+      font-size: 14px;
+    }
+    #ted-input-area {
+      display: flex;
+      border-top: 1px solid rgba(212,175,55,0.2);
+      padding: 10px;
+      background: #0e0e0e;
+    }
+    #ted-input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      background: #1b1b1b;
+      color: #fff;
+      font-size: 14px;
+    }
+    #ted-send {
+      background: var(--gold);
+      color: var(--black);
+      border: none;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      margin-left: 6px;
+      cursor: pointer;
+    }
+    #ted-min {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: transparent;
+    }
+    #ted-min img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+    .msg {
+      margin: 6px 0;
+      line-height: 1.35;
+    }
+    .msg .who {
+      font-weight: 700;
+      color: var(--gold);
+      margin-right: 6px;
+    }
+    a { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+<div id="ted-root">
+  <div id="ted-min">
+    <!-- 3D Robot Image -->
+    <img src="https://i.ibb.co/3z7cV7s/3d-robot-icon.png" alt="Ted the Bot">
+  </div>
+
+  <div id="ted-window">
+    <div id="ted-header">Ted - Your Travel Assistant</div>
+    <div id="ted-messages"></div>
+    <div id="ted-input-area">
+      <input id="ted-input" type="text" placeholder="Ask me something..." />
+      <button id="ted-send">Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const knowledgeBase = {
+    "what is t&t elite transportation": "T&T Elite Transportation is a premium private transportation service in South Florida 🚖",
+    "where do you operate": "We operate in Palm Beach, Fort Lauderdale, and Miami 🌴",
+    "vehicles": "We use luxury black Suburban SUVs, fully insured and limousine-registered.",
+    "book": "Book here 👉 <a href='#'>Click Here</a>",
+    "pricing": "We offer flat-rate or hourly pricing 💵",
+    "contact": "Email: info@tandtellitetransportation.com or 📞 561-225-6319",
+    "airport": "Yes ✈️ we provide airport transfers.",
+    "groups": "Yes 👥 we offer group/event transportation.",
+    "special occasions": "Absolutely 🎉 weddings, anniversaries, etc.",
+    "tours": "We also offer city tours 🚗🌴",
+    "child seats": "Yes 👶 available on request.",
+    "pets": "Yes 🐾 pets welcome."
+  };
+
+  const minBtn = document.getElementById('ted-min');
+  const win = document.getElementById('ted-window');
+  const msgs = document.getElementById('ted-messages');
+  const input = document.getElementById('ted-input');
+  const sendBtn = document.getElementById('ted-send');
+  let open = false;
+
+  function addMessage(text, who='ted') {
+    const d = document.createElement('div');
+    d.className = 'msg';
+    d.innerHTML = `<span class="who">${who === 'user' ? 'You:' : 'Ted:'}</span> ${text}`;
+    msgs.appendChild(d);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function openWindow() {
+    open = true;
+    win.style.display = 'flex';
+    win.style.flexDirection = 'column';
+    document.addEventListener('click', outsideClickListener);
+  }
+
+  function closeWindow() {
+    open = false;
+    win.style.display = 'none';
+    document.removeEventListener('click', outsideClickListener);
+  }
+
+  function outsideClickListener(e) {
+    if (!win.contains(e.target) && !minBtn.contains(e.target)) {
+      closeWindow();
+    }
+  }
+
+  function processInput() {
+    const raw = input.value.trim();
+    if (!raw) return;
+    addMessage(raw, 'user');
+    input.value = '';
+    let response = "❓ Sorry, I don’t know that yet.";
+    const t = raw.toLowerCase();
+    for (let key in knowledgeBase) {
+      if (t.includes(key)) { response = knowledgeBase[key]; break; }
+    }
+    setTimeout(()=> addMessage(response, 'ted'), 400);
+  }
+
+  minBtn.addEventListener('click', () => open ? closeWindow() : openWindow());
+  sendBtn.addEventListener('click', processInput);
+  input.addEventListener('keypress', e=> { if(e.key==='Enter') processInput(); });
+
+  addMessage("Hi — I'm Ted. Ask me about booking, pricing, airport, or contact info.");
+</script>
+
+</body>
+</html>
