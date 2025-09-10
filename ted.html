@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ted Chatbot</title>
   <style>
     :root {
@@ -29,6 +30,49 @@
       overflow: hidden;
       flex-direction: column;
     }
+    
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      #ted-root {
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+      }
+      #ted-window {
+        width: calc(100vw - 20px);
+        height: calc(100vh - 120px);
+        max-height: 480px;
+      }
+      #ted-messages {
+        height: calc(100vh - 240px) !important;
+        max-height: 340px;
+      }
+    }
+    
+    @media (max-height: 600px) {
+      #ted-window {
+        height: calc(100vh - 100px);
+        max-height: 400px;
+      }
+      #ted-messages {
+        height: calc(100vh - 200px);
+        max-height: 260px;
+      }
+    }
+    
+    /* Ensure it doesn't go off-screen on any device */
+    @media (max-width: 400px) or (max-height: 520px) {
+      #ted-root {
+        bottom: 5px;
+        right: 5px;
+        left: 5px;
+      }
+      #ted-window {
+        width: calc(100vw - 10px);
+        height: calc(100vh - 80px);
+      }
+    }
+    
     #ted-header {
       background: var(--gold);
       color: var(--black);
@@ -99,8 +143,37 @@
 
 <div id="ted-root">
   <div id="ted-min">
-    <!-- 3D Robot Image -->
-    <img src="https://i.ibb.co/3z7cV7s/3d-robot-icon.png" alt="Ted the Bot">
+    <!-- Custom Gold & Black Robot SVG -->
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <!-- Robot Head -->
+      <rect x="20" y="25" width="60" height="50" rx="8" fill="#d4af37" stroke="#000" stroke-width="2"/>
+      
+      <!-- Robot Eyes -->
+      <circle cx="35" cy="40" r="6" fill="#000"/>
+      <circle cx="65" cy="40" r="6" fill="#000"/>
+      <circle cx="35" cy="40" r="3" fill="#d4af37"/>
+      <circle cx="65" cy="40" r="3" fill="#d4af37"/>
+      
+      <!-- Robot Mouth -->
+      <rect x="40" y="55" width="20" height="8" rx="4" fill="#000"/>
+      <rect x="42" y="57" width="4" height="4" rx="1" fill="#d4af37"/>
+      <rect x="48" y="57" width="4" height="4" rx="1" fill="#d4af37"/>
+      <rect x="54" y="57" width="4" height="4" rx="1" fill="#d4af37"/>
+      
+      <!-- Robot Antennas -->
+      <line x1="35" y1="25" x2="35" y2="15" stroke="#d4af37" stroke-width="3" stroke-linecap="round"/>
+      <line x1="65" y1="25" x2="65" y2="15" stroke="#d4af37" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="35" cy="12" r="3" fill="#d4af37"/>
+      <circle cx="65" cy="12" r="3" fill="#d4af37"/>
+      
+      <!-- Robot Body -->
+      <rect x="25" y="75" width="50" height="20" rx="4" fill="#000" stroke="#d4af37" stroke-width="2"/>
+      
+      <!-- Robot Chest Panel -->
+      <rect x="35" y="80" width="30" height="10" rx="2" fill="#d4af37"/>
+      <circle cx="45" cy="85" r="2" fill="#000"/>
+      <circle cx="55" cy="85" r="2" fill="#000"/>
+    </svg>
   </div>
 
   <div id="ted-window">
@@ -168,7 +241,7 @@
     if (!raw) return;
     addMessage(raw, 'user');
     input.value = '';
-    let response = "❓ Sorry, I don’t know that yet.";
+    let response = "❓ Sorry, I don't know that yet.";
     const t = raw.toLowerCase();
     for (let key in knowledgeBase) {
       if (t.includes(key)) { response = knowledgeBase[key]; break; }
